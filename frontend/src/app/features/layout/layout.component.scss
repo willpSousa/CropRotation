@@ -1,0 +1,32 @@
+.sidenav-container {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 260px;
+  padding-inline: 16px;
+}
+
+.sidenav-logo {
+  height: var(--mat-toolbar-standard-height);
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 0;
+  flex-shrink: 0;
+}
+
+.main-content {
+  overflow-y: auto;
+}
+
+.scroll-spacer {
+  height: 24px;
+}
+
+.active-link {
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+
+a[mat-list-item] {
+  margin-block: 1px;
+}

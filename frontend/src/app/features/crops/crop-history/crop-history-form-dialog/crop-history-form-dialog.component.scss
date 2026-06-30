@@ -1,0 +1,12 @@
+.dialog-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 8px;
+  min-width: 380px;
+}
+
+.field-year  { flex: 0 1 100px; }
+.field-safra { flex: 1 1 140px; }
+.field-uf    { flex: 0 1 100px; }
+.field-full  { flex: 1 1 100%; }

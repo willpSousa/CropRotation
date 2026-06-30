@@ -1,0 +1,61 @@
+@use '@angular/material' as mat;
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+}
+
+@include mat.core();
+
+html {
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+
+  --mat-toolbar-standard-height: 64px;
+}
+
+.page {
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* Page-level action bar (right-aligned buttons above content) */
+.page-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+/* Action column: always right-aligned */
+.mat-column-actions {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+/* Delete / destructive action button */
+.btn-delete {
+  --mdc-icon-button-icon-color: var(--mat-sys-error);
+  --mat-icon-button-icon-color: var(--mat-sys-error);
+  --mdc-icon-button-state-layer-color: var(--mat-sys-error);
+  --mat-icon-button-ripple-color: color-mix(in srgb, var(--mat-sys-error) 12%, transparent);
+}
+
+mat-card .mat-mdc-table {
+  background: transparent !important;
+}
+
+.mat-mdc-header-row,
+.mat-mdc-row,
+.mat-mdc-footer-row {
+  background: transparent;
+}
+

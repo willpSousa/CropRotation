@@ -1,0 +1,37 @@
+.danger-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c62828;
+
+  mat-icon { color: #c62828; }
+}
+
+.lead {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.warning-text {
+  background: #fff3e0;
+  border-left: 4px solid #f57c00;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.confirm-label {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.confirm-field {
+  width: 100%;
+}
+
+mat-dialog-content {
+  min-width: 420px;
+  max-width: 520px;
+}

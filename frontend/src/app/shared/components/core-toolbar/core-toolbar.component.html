@@ -1,0 +1,8 @@
+<mat-toolbar>
+  <ng-content select="[core-start]" />
+  @if (title) {
+    <span class="title">{{ title }}</span>
+  }
+  <span class="spacer"></span>
+  <ng-content />
+</mat-toolbar>

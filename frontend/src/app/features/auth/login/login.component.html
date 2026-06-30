@@ -1,0 +1,83 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>{{ isRegister() ? 'Criar conta' : 'Entrar na sua conta' }}</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>E-mail</mat-label>
+          <input matInput formControlName="email" type="email" autocomplete="email" />
+          <mat-icon matSuffix>email</mat-icon>
+          @if (form.get('email')?.hasError('required')) {
+            <mat-error>E-mail é obrigatório</mat-error>
+          } @else if (form.get('email')?.hasError('email')) {
+            <mat-error>E-mail inválido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Senha</mat-label>
+          <input matInput formControlName="password"
+                 [type]="showPass() ? 'text' : 'password'"
+                 [attr.autocomplete]="isRegister() ? 'new-password' : 'current-password'" />
+          <button type="button" mat-icon-button matSuffix (click)="showPass.set(!showPass())">
+            <mat-icon>{{ showPass() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.get('password')?.hasError('required')) {
+            <mat-error>Senha é obrigatória</mat-error>
+          } @else if (form.get('password')?.hasError('minlength')) {
+            <mat-error>Mínimo 6 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        @if (isRegister()) {
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Nome</mat-label>
+            <input matInput formControlName="name" type="text" autocomplete="name"
+                   placeholder="Como prefere ser chamado(a)" />
+            <mat-icon matSuffix>person</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Confirmar Senha</mat-label>
+            <input matInput formControlName="confirmPassword"
+                   [type]="showConfirmPass() ? 'text' : 'password'"
+                   autocomplete="new-password" />
+            <button type="button" mat-icon-button matSuffix
+                    (click)="showConfirmPass.set(!showConfirmPass())">
+              <mat-icon>{{ showConfirmPass() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (form.get('confirmPassword')?.hasError('required')) {
+              <mat-error>Confirmação de senha é obrigatória</mat-error>
+            } @else if (form.get('confirmPassword')?.hasError('minlength')) {
+              <mat-error>Mínimo 6 caracteres</mat-error>
+            } @else if (form.hasError('passwordsMismatch')) {
+              <mat-error>As senhas não coincidem</mat-error>
+            }
+          </mat-form-field>
+        }
+
+        @if (error()) {
+          <div class="error-msg">{{ error() }}</div>
+        }
+
+        <button mat-flat-button color="primary" type="submit"
+                class="w-full submit-btn" [disabled]="loading()">
+          @if (loading()) {
+            <mat-spinner diameter="20" />
+          } @else {
+            {{ isRegister() ? 'Criar conta' : 'Entrar' }}
+          }
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-button type="button" (click)="toggleMode()">
+        {{ isRegister() ? 'Já tenho conta — Entrar' : 'Não tenho conta — Criar' }}
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

@@ -1,0 +1,10 @@
+.dialog-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 8px;
+  min-width: 420px;
+}
+
+.field-full { flex: 1 1 100%; }
+.field-half { flex: 1 1 45%; }

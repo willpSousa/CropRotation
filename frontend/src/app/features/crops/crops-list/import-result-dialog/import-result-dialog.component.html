@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>Resultado da Importação</h2>
+<mat-dialog-content>
+  <div class="summary">
+    <div class="stat">
+      <mat-icon color="primary">add_circle</mat-icon>
+      <span><strong>{{ data.cropsCreated }}</strong> cultura(s) criada(s)</span>
+    </div>
+    <div class="stat">
+      <mat-icon color="accent">update</mat-icon>
+      <span><strong>{{ data.cropsUpdated }}</strong> cultura(s) atualizada(s)</span>
+    </div>
+    <div class="stat">
+      <mat-icon color="primary">add_circle_outline</mat-icon>
+      <span><strong>{{ data.historicalDataAdded }}</strong> registro(s) histórico(s) adicionado(s)</span>
+    </div>
+    <div class="stat">
+      <mat-icon color="accent">edit</mat-icon>
+      <span><strong>{{ data.historicalDataUpdated }}</strong> registro(s) histórico(s) atualizado(s)</span>
+    </div>
+    @if (data.adjustmentsAdded + data.adjustmentsUpdated > 0) {
+      <div class="stat">
+        <mat-icon color="primary">tune</mat-icon>
+        <span><strong>{{ data.adjustmentsAdded }}</strong> ajuste(s) de rotação adicionado(s), <strong>{{ data.adjustmentsUpdated }}</strong> atualizado(s)</span>
+      </div>
+    }
+  </div>
+
+  @if (data.errors.length > 0) {
+    <div class="errors-section">
+      <p class="errors-title">
+        <mat-icon color="warn">warning</mat-icon>
+        {{ data.errors.length }} aviso(s) / erro(s):
+      </p>
+      <mat-list>
+        @for (err of data.errors; track $index) {
+          <mat-list-item>
+            <mat-icon matListItemIcon color="warn">error_outline</mat-icon>
+            <span matListItemTitle>{{ err }}</span>
+          </mat-list-item>
+        }
+      </mat-list>
+    </div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-stroked-button color="primary" (click)="dialogRef.close()">Fechar</button>
+</mat-dialog-actions>

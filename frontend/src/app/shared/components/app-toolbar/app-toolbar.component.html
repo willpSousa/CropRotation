@@ -1,0 +1,31 @@
+<core-toolbar [title]="title">
+  <button mat-icon-button core-start (click)="toggle()">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <button mat-icon-button [matMenuTriggerFor]="userMenu">
+    <mat-icon>account_circle</mat-icon>
+  </button>
+</core-toolbar>
+
+<mat-menu #userMenu="matMenu" xPosition="before">
+  <div class="user-menu-header" (click)="$event.stopPropagation()">
+    <mat-icon class="avatar-icon">account_circle</mat-icon>
+    <div class="user-details">
+      @if (auth.currentUser()?.name) {
+        <span class="user-name">{{ auth.currentUser()!.name }}</span>
+      }
+      <span class="user-email">{{ auth.currentUser()?.email }}</span>
+      @if (auth.currentUser()?.isAdmin) {
+        <span class="role-badge">Admin</span>
+      }
+    </div>
+  </div>
+
+  <mat-divider />
+
+  <button mat-menu-item (click)="auth.logout()">
+    <mat-icon>logout</mat-icon>
+    Sair
+  </button>
+</mat-menu>

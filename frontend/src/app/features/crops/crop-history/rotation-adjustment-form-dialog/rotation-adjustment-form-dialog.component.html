@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Editar Ajuste de Rotação' : 'Adicionar Ajuste de Rotação' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dialog-form">
+
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Cultura precedente</mat-label>
+      <mat-select formControlName="precedingCropId">
+        <mat-option [value]="null">Qualquer cultura (ajuste genérico)</mat-option>
+        @for (crop of otherCrops; track crop.id) {
+          <mat-option [value]="crop.id">{{ crop.name }} ({{ crop.code }})</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Deixe "Qualquer cultura" para aplicar quando seguir qualquer outra cultura</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Fator de rendimento</mat-label>
+      <input matInput type="number" step="0.01" formControlName="yieldFactor">
+      <mat-hint>Ex: 1.10 = +10% de rendimento em rotação</mat-hint>
+      @if (form.get('yieldFactor')?.hasError('required')) {
+        <mat-error>Fator é obrigatório</mat-error>
+      }
+      @if (form.get('yieldFactor')?.hasError('min')) {
+        <mat-error>Deve ser maior que zero</mat-error>
+      }
+    </mat-form-field>
+
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close(null)">Cancelar</button>
+  <button mat-stroked-button color="primary" [disabled]="form.invalid" (click)="submit()">
+    Salvar
+  </button>
+</mat-dialog-actions>

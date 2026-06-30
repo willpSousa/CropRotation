@@ -1,0 +1,11 @@
+services:
+  api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Jwt__Secret: "dev-secret-key-minimum-32-chars!!"
+    volumes:
+      - ~/.aspnet/https:/root/.aspnet/https:ro
+
+  db:
+    ports:
+      - "3306:3306"

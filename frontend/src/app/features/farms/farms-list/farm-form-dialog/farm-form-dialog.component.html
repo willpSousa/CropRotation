@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>Nova Fazenda</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dialog-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="name">
+      @if (form.get('name')?.hasError('required')) {
+        <mat-error>Nome é obrigatório</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Área Total (ha)</mat-label>
+      <input matInput type="number" formControlName="totalAreaHa">
+      @if (form.get('totalAreaHa')?.hasError('required')) {
+        <mat-error>Área é obrigatória</mat-error>
+      } @else if (form.get('totalAreaHa')?.hasError('min')) {
+        <mat-error>Mínimo 0,1 ha</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>UF</mat-label>
+      <mat-select formControlName="uf">
+        @for (uf of ufs; track uf) {
+          <mat-option [value]="uf">{{ uf }}</mat-option>
+        }
+      </mat-select>
+      @if (form.get('uf')?.hasError('required')) {
+        <mat-error>UF é obrigatória</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Localização (opcional)</mat-label>
+      <input matInput formControlName="location">
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close(null)">Cancelar</button>
+  <button mat-stroked-button color="primary" [disabled]="form.invalid" (click)="submit()">
+    Salvar
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,90 @@
+<app-toolbar title="Dashboard" />
+
+<div class="page">
+  @if (loading()) {
+    <mat-spinner diameter="40" />
+  } @else {
+    <div class="kpi-grid">
+      <mat-card class="kpi-card">
+        <mat-card-content>
+          <mat-icon class="kpi-icon" color="primary">agriculture</mat-icon>
+          <div class="kpi-value">{{ farms().length }}</div>
+          <div class="kpi-label">Fazendas</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <mat-card-content>
+          <mat-icon class="kpi-icon" color="accent">eco</mat-icon>
+          <div class="kpi-value">{{ crops().length }}</div>
+          <div class="kpi-label">Culturas Ativas</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <mat-card-content>
+          <mat-icon class="kpi-icon" style="color:#4caf50">analytics</mat-icon>
+          <div class="kpi-value">{{ completedRuns() }}</div>
+          <div class="kpi-label">Otimizações Concluídas</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <mat-card-content>
+          <mat-icon class="kpi-icon" style="color:#ff9800">terrain</mat-icon>
+          <div class="kpi-value">{{ totalArea() | number:'1.0-0' }}</div>
+          <div class="kpi-label">Área Total das Fazendas (ha)</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="quick-actions">
+      <h2>Ações Rápidas</h2>
+      <div class="actions-grid">
+        <button mat-stroked-button color="primary" routerLink="/farms">
+          <mat-icon>add</mat-icon> Cadastrar Fazenda
+        </button>
+        @if (auth.currentUser()?.isAdmin) {
+          <button mat-stroked-button color="primary" routerLink="/crops">
+            <mat-icon>add</mat-icon> Cadastrar Cultura
+          </button>
+        }
+        <button mat-stroked-button color="accent" routerLink="/optimizations/new">
+          <mat-icon>play_arrow</mat-icon> Nova Otimização
+        </button>
+        <button mat-stroked-button routerLink="/optimizations">
+          <mat-icon>list</mat-icon> Ver Resultados
+        </button>
+      </div>
+    </div>
+
+    @if (recentRuns().length > 0) {
+      <mat-card class="recent-card">
+        <mat-card-header>
+          <mat-card-title>Otimizações Recentes</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <table class="recent-table">
+            <thead>
+              <tr>
+                <th>Nome</th><th>Fazenda</th><th>Status</th><th>Criado em</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (run of recentRuns(); track run.id) {
+                <tr>
+                  <td><a [routerLink]="['/optimizations', run.id, 'results']">{{ run.name }}</a></td>
+                  <td>{{ run.farmName }}</td>
+                  <td>
+                    <app-optimization-status-badge [status]="run.status" />
+                  </td>
+                  <td>{{ run.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+</div>

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/frontend/" />
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Project Path="CropRotation.Api/CropRotation.Api.csproj" />
+  <Project Path="CropRotation.Application/CropRotation.Application.csproj" />
+  <Project Path="CropRotation.Domain/CropRotation.Domain.csproj" />
+  <Project Path="CropRotation.Infrastructure/CropRotation.Infrastructure.csproj" />
+  <Project Path="CropRotation.Tests.Unit/CropRotation.Tests.Unit.csproj" />
+</Solution>

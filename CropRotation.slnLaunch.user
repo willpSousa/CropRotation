@@ -1,0 +1,12 @@
+[
+  {
+    "Name": "Default",
+    "Projects": [
+      {
+        "Path": "CropRotation.Api\\CropRotation.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      }
+    ]
+  }
+]

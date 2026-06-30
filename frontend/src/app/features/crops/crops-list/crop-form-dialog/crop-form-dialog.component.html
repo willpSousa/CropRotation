@@ -1,0 +1,30 @@
+<h2 mat-dialog-title>Nova Cultura</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dialog-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="name">
+      @if (form.get('name')?.hasError('required')) {
+        <mat-error>Nome é obrigatório</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="code-field">
+      <mat-label>Código</mat-label>
+      <input matInput formControlName="code" maxlength="10">
+      <mat-hint>ex: CT, CR, SB</mat-hint>
+      @if (form.get('code')?.hasError('required')) {
+        <mat-error>Código é obrigatório</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Descrição (opcional)</mat-label>
+      <input matInput formControlName="description">
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close(null)">Cancelar</button>
+  <button mat-stroked-button color="primary" [disabled]="form.invalid" (click)="submit()">
+    Salvar
+  </button>
+</mat-dialog-actions>

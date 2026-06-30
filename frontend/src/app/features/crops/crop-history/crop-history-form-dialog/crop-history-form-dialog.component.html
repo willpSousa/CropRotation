@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Editar Safra' : 'Adicionar Dados Históricos' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="dialog-form">
+    @if (!isEditMode) {
+      <mat-form-field appearance="outline" class="field-year">
+        <mat-label>Ano</mat-label>
+        <input matInput type="number" formControlName="year">
+        @if (form.get('year')?.hasError('required')) {
+          <mat-error>Ano é obrigatório</mat-error>
+        }
+      </mat-form-field>
+    }
+    <mat-form-field appearance="outline" [class]="isEditMode ? 'field-full' : 'field-safra'">
+      <mat-label>Safra</mat-label>
+      <input matInput formControlName="safra" placeholder="ex: 2024/2025">
+      @if (form.get('safra')?.hasError('required')) {
+        <mat-error>Safra é obrigatória</mat-error>
+      }
+    </mat-form-field>
+    @if (!isEditMode) {
+      <mat-form-field appearance="outline" class="field-uf">
+        <mat-label>UF</mat-label>
+        <mat-select formControlName="uf">
+          @for (uf of ufs; track uf) {
+            <mat-option [value]="uf">{{ uf }}</mat-option>
+          }
+        </mat-select>
+        @if (form.get('uf')?.hasError('required')) {
+          <mat-error>UF é obrigatória</mat-error>
+        }
+      </mat-form-field>
+    }
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Produtividade (kg/ha)</mat-label>
+      <input matInput type="number" formControlName="yieldKgPerHa">
+      @if (form.get('yieldKgPerHa')?.hasError('required')) {
+        <mat-error>Produtividade é obrigatória</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Preço (R$/kg)</mat-label>
+      <input matInput type="number" step="0.001" formControlName="pricePerKg">
+      @if (form.get('pricePerKg')?.hasError('required')) {
+        <mat-error>Preço é obrigatório</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Custo (R$/ha)</mat-label>
+      <input matInput type="number" formControlName="costPerHa">
+      @if (form.get('costPerHa')?.hasError('required')) {
+        <mat-error>Custo é obrigatório</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close(null)">Cancelar</button>
+  <button mat-stroked-button color="primary" [disabled]="form.invalid" (click)="submit()">
+    Salvar
+  </button>
+</mat-dialog-actions>

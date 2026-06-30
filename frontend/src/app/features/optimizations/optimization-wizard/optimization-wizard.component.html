@@ -1,0 +1,211 @@
+<core-toolbar title="Nova Otimização">
+  <button mat-icon-button core-start routerLink="/optimizations">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+</core-toolbar>
+
+<div class="page">
+  @if (submitting()) {
+    <mat-card>
+      <mat-card-content class="submitting">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <p>Criando otimização…</p>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <mat-stepper linear #stepper>
+
+      <!-- ETAPA 1: Configuração -->
+      <mat-step [stepControl]="step1">
+        <ng-template matStepLabel>Configuração</ng-template>
+        <form [formGroup]="step1" class="step-form">
+          <mat-form-field class="full-width">
+            <mat-label>Nome da Otimização</mat-label>
+            <input matInput formControlName="name" placeholder="ex: Otimização Safra 2025">
+          </mat-form-field>
+          <mat-form-field class="full-width">
+            <mat-label>Fazenda</mat-label>
+            <mat-select formControlName="farmId">
+              @for (farm of farms(); track farm.id) {
+                <mat-option [value]="farm.id">{{ farm.name }} ({{ farm.totalAreaHa | number:'1.0-0' }} ha)</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Receita Bienal alvo (R$)</mat-label>
+            <input matInput type="number" formControlName="targetIncome" placeholder="ex: 4000000">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Passos de Risco</mat-label>
+            <input matInput type="number" formControlName="riskSteps" min="2" max="50">
+            <mat-hint>Número de pontos na fronteira eficiente (2–50)</mat-hint>
+          </mat-form-field>
+          <div class="step-actions">
+            <button mat-stroked-button color="primary" matStepperNext [disabled]="step1.invalid">
+              Próximo <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </form>
+      </mat-step>
+
+      <!-- ETAPA 2: Culturas -->
+      <mat-step>
+        <ng-template matStepLabel>Culturas</ng-template>
+        <div class="step-form">
+          <p class="hint-text">Escolha as culturas a incluir nesta otimização de rotação (mín. 2).</p>
+          <mat-selection-list [(ngModel)]="selectedCropIds" [ngModelOptions]="{standalone: true}">
+            @for (crop of crops(); track crop.id) {
+              <mat-list-option [value]="crop.id" checkboxPosition="before">
+                <span matListItemTitle>{{ crop.name }}</span>
+                <span matListItemLine>Código: {{ crop.code }}</span>
+              </mat-list-option>
+            }
+          </mat-selection-list>
+          @if (crops().length === 0) {
+            <div class="empty-hint">
+              <mat-icon>warning</mat-icon>
+              Nenhuma cultura encontrada. <a routerLink="/crops">Cadastre culturas primeiro.</a>
+            </div>
+          }
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>
+              <mat-icon>chevron_left</mat-icon> Voltar
+            </button>
+            <button mat-stroked-button color="primary" matStepperNext [disabled]="selectedCropIds.length < 2">
+              Próximo <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-step>
+
+      <!-- ETAPA 3: Restrições -->
+      <mat-step>
+        <ng-template matStepLabel>Restrições</ng-template>
+        <div class="step-form">
+          <p class="hint-text">Configure restrições opcionais para o modelo de rotação.</p>
+          <mat-checkbox [(ngModel)]="allowMonoculture" [ngModelOptions]="{standalone: true}">
+            Permitir monocultura — quando desmarcado, força rotação entre culturas diferentes
+          </mat-checkbox>
+
+          <div class="min-area-section">
+            <p class="min-area-label">Área mínima por cultura <span class="optional">(opcional)</span></p>
+            <p class="hint-text">Define a área mínima alocada a cada cultura. Deixe em branco para sem restrição.</p>
+            <table class="min-area-table">
+              <thead>
+                <tr>
+                  <th>Cultura</th>
+                  <th>Área mínima</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (crop of selectedCrops; track crop.id) {
+                  <tr>
+                    <td>
+                      <span class="crop-name">{{ crop.name }}</span>
+                      <span class="crop-code">{{ crop.code }}</span>
+                    </td>
+                    <td class="input-cell">
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="area-field">
+                        <input matInput type="number" min="0" step="1"
+                               placeholder="—"
+                               [(ngModel)]="cropMinAreas[crop.id]"
+                               [ngModelOptions]="{standalone: true}">
+                        <span matTextSuffix>ha</span>
+                      </mat-form-field>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            @if (minAreaExceedsFarmArea) {
+              <div class="area-error">
+                <mat-icon>warning</mat-icon>
+                Soma das áreas mínimas ({{ totalMinArea | number:'1.0-0' }} ha) excede a área total da fazenda ({{ selectedFarmArea | number:'1.0-0' }} ha).
+              </div>
+            }
+          </div>
+
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>
+              <mat-icon>chevron_left</mat-icon> Voltar
+            </button>
+            <button mat-stroked-button color="primary" matStepperNext [disabled]="minAreaExceedsFarmArea">
+              Próximo <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-step>
+
+      <!-- ETAPA 4: Execução -->
+      <mat-step>
+        <ng-template matStepLabel>Execução</ng-template>
+        <div class="step-form">
+          <p class="hint-text">Revise os dados abaixo antes de iniciar a otimização.</p>
+
+          <div class="review-section">
+            <p class="review-title">Configuração</p>
+            <div class="summary-box">
+              <div class="summary-row">
+                <span>Nome</span>
+                <strong>{{ step1.get('name')?.value }}</strong>
+              </div>
+              <div class="summary-row">
+                <span>Fazenda</span>
+                <strong>{{ selectedFarmName() }} — {{ selectedFarmArea | number:'1.0-0' }} ha</strong>
+              </div>
+              <div class="summary-row">
+                <span>Receita Bienal Alvo</span>
+                <strong>{{ step1.get('targetIncome')?.value | currency:'BRL':'symbol':'1.0-0' }}</strong>
+              </div>
+              <div class="summary-row">
+                <span>Passos de Risco</span>
+                <strong>{{ step1.get('riskSteps')?.value }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="review-section">
+            <p class="review-title">Culturas Selecionadas</p>
+            <div class="summary-box">
+              @for (crop of selectedCrops; track crop.id) {
+                <div class="summary-row">
+                  <span>{{ crop.name }}</span>
+                  <strong class="crop-code-badge">{{ crop.code }}</strong>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="review-section">
+            <p class="review-title">Restrições</p>
+            <div class="summary-box">
+              <div class="summary-row">
+                <span>Permitir monocultura</span>
+                <strong>{{ allowMonoculture ? 'Sim' : 'Não' }}</strong>
+              </div>
+              @for (crop of selectedCrops; track crop.id) {
+                @if (cropMinAreas[crop.id] && cropMinAreas[crop.id]! > 0) {
+                  <div class="summary-row">
+                    <span>Área mínima — {{ crop.name }}</span>
+                    <strong>{{ cropMinAreas[crop.id] | number:'1.0-0' }} ha</strong>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>
+              <mat-icon>chevron_left</mat-icon> Voltar
+            </button>
+            <button mat-flat-button color="accent" (click)="submit()"
+                    [disabled]="step1.invalid || selectedCropIds.length < 2 || minAreaExceedsFarmArea">
+              <mat-icon>play_arrow</mat-icon> Criar & Executar
+            </button>
+          </div>
+        </div>
+      </mat-step>
+
+    </mat-stepper>
+  }
+</div>

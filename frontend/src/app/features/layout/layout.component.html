@@ -1,0 +1,30 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav #sidenav mode="side" opened class="sidenav">
+    <!-- <div class="sidenav-logo"></div> -->
+    <mat-nav-list>
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>Dashboard</span>
+      </a>
+      <a mat-list-item routerLink="/farms" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>agriculture</mat-icon>
+        <span matListItemTitle>Fazendas</span>
+      </a>
+      @if (auth.currentUser()?.isAdmin) {
+        <a mat-list-item routerLink="/crops" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>eco</mat-icon>
+          <span matListItemTitle>Culturas</span>
+        </a>
+      }
+      <a mat-list-item routerLink="/optimizations" routerLinkActive="active-link">
+        <mat-icon matListItemIcon>analytics</mat-icon>
+        <span matListItemTitle>Otimização</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+    <router-outlet />
+    <div class="scroll-spacer"></div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

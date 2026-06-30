@@ -1,0 +1,62 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: croprotation-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: CropRotation
+      MYSQL_USER: cropuser
+      MYSQL_PASSWORD: croppassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: CropRotation.Api/Dockerfile
+    container_name: croprotation-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__MariaDb: "Server=db;Port=3306;Database=CropRotation;User=cropuser;Password=croppassword;"
+      Jwt__Secret: "change-me-in-production-min-32-chars!!"
+      Jwt__Issuer: "CropRotationApi"
+      Jwt__Audience: "CropRotationClient"
+      Cors__AllowedOrigins__0: "http://localhost:8090"
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: croprotation-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8090:80"
+
+  adminer:
+    image: adminer
+    container_name: croprotation-adminer
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+
+volumes:
+  db_data:
